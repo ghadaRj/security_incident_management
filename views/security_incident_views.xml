@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <!-- ================= VUES PRINCIPALES ================= -->
+    <!-- Form View -->
+    <record id="view_security_incident_form" model="ir.ui.view">
+        <field name="name">security.incident.form</field>
+        <field name="model">security.incident</field>
+        <field name="arch" type="xml">
+            <form string="Security Incident">
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="state"/>
+                        <field name="priority"/>
+                    </group>
+                    <group>
+                        <field name="category"/>
+                        <field name="responsible_id"/>
+                        <field name="date_reported"/>
+                    </group>
+                    <notebook>
+                        <page string="Description">
+                            <field name="description"/>
+                        </page>
+                    </notebook>
+                    <div class="oe_chatter">
+                        <field name="message_follower_ids" widget="mail_followers"/>
+                        <field name="message_ids" widget="mail_thread"/>
+                    </div>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Tree View -->
+    <record id="view_security_incident_tree" model="ir.ui.view">
+        <field name="name">security.incident.tree</field>
+        <field name="model">security.incident</field>
+        <field name="arch" type="xml">
+            <tree string="Security Incidents" decoration-danger="priority == 'critical'">
+                <field name="name"/>
+                <field name="category"/>
+                <field name="state"/>
+                <field name="priority"/>
+                <field name="date_reported"/>
+                <field name="responsible_id"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Kanban View -->
+    <record id="view_security_incident_kanban" model="ir.ui.view">
+        <field name="name">security.incident.kanban</field>
+        <field name="model">security.incident</field>
+        <field name="arch" type="xml">
+            <kanban class="o_kanban_small_column">
+                <field name="state"/>
+                <field name="priority"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_global_click o_kanban_record_top">
+                            <div class="o_kanban_primary">
+                                <strong><field name="name"/></strong>
+                                <div class="o_kanban_tags">
+                                    <span t-if="record.priority.raw_value">
+                                        <field name="priority"/>
+                                    </span>
+                                    <span t-if="record.category.raw_value">
+                                         • <field name="category"/>
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="o_kanban_secondary">
+                                <small><field name="date_reported"/></small>
+                                <div><field name="responsible_id"/></div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- ================= VUE DE RECHERCHE ================= -->
+
+    <!-- Search View -->
+    <record id="view_security_incident_search" model="ir.ui.view">
+        <field name="name">security.incident.search</field>
+        <field name="model">security.incident</field>
+        <field name="arch" type="xml">
+            <search string="Search Incidents">
+                <field name="name"/>
+                <field name="category"/>
+                <field name="state"/>
+                <field name="priority"/>
+
+                <filter name="filter_critical" string="Critical" domain="[('priority','=','critical')]"/>
+                <filter name="filter_new" string="New" domain="[('state','=','new')]"/>
+
+                <separator/>
+
+                <filter name="group_by_category" string="Group by Category" context="{'group_by': 'category'}"/>
+                <filter name="group_by_priority" string="Group by Priority" context="{'group_by': 'priority'}"/>
+                <filter name="group_by_state" string="Group by State" context="{'group_by': 'state'}"/>
+            </search>
+        </field>
+    </record>
+
+    <!-- ================= VUES ANALYTIQUES ================= -->
+
+    <!-- Graph Views -->
+    <record id="view_security_incident_graph_priority" model="ir.ui.view">
+        <field name="name">security.incident.graph.priority</field>
+        <field name="model">security.incident</field>
+        <field name="arch" type="xml">
+            <graph string="Incidents par priorité" type="pie">
+                <field name="priority" type="row"/>
+                <field name="id" type="measure" operator="count"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_security_incident_graph_state" model="ir.ui.view">
+        <field name="name">security.incident.graph.state</field>
+        <field name="model">security.incident</field>
+        <field name="arch" type="xml">
+            <graph string="Incidents par état" type="bar">
+                <field name="state" type="row"/>
+                <field name="id" type="measure" operator="count"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_security_incident_graph_category" model="ir.ui.view">
+        <field name="name">security.incident.graph.category</field>
+        <field name="model">security.incident</field>
+        <field name="arch" type="xml">
+            <graph string="Incidents par catégorie" type="bar">
+                <field name="category" type="row"/>
+                <field name="id" type="measure" operator="count"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_security_incident_graph_month" model="ir.ui.view">
+        <field name="name">security.incident.graph.month</field>
+        <field name="model">security.incident</field>
+        <field name="arch" type="xml">
+            <graph string="Incidents par mois" type="line">
+                <field name="date_reported" interval="month" type="row"/>
+                <field name="id" type="measure" operator="count"/>
+            </graph>
+        </field>
+    </record>
+
+
+
+    <!-- ================= ACTION ================= -->
+
+    <record id="action_security_incident" model="ir.actions.act_window">
+        <field name="name">Security Incidents</field>
+        <field name="res_model">security.incident</field>
+        <field name="view_mode">kanban,tree,form,graph</field>
+        <field name="search_view_id" ref="view_security_incident_search"/>
+    </record>
+
+
+
+
+    <!-- ================= MENUS ================= -->
+
+    <menuitem id="security_incident_root" name="Security"/>
+    <menuitem id="security_incident_menu"
+              name="Incidents"
+              parent="security_incident_root"
+              action="action_security_incident"/>
+
+</odoo>
